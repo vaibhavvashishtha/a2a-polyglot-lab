@@ -21,9 +21,26 @@ PORT = int(os.environ.get("SUPERVISOR_PORT", "4200"))
 THRESHOLD = 0.7  # from Session 7's threshold sweep
 
 # --- 2a. The Agent Card ------------------------------------------------------
-# TODO 2a: card = AgentCard(...): name "Supervisor Agent", version "1.0.0", JSON in and out, streaming on,
-#   one AgentInterface (JSONRPC, f"http://localhost:{PORT}/", "1.0"), one AgentSkill "review-answer" with an example.
-card = None
+card = AgentCard(
+    name="Supervisor Agent",
+    description="Vyom Care Operations. Shows confident answers; holds the rest for a supervisor.",
+    version="1.0.0",
+    default_input_modes=["application/json"],
+    default_output_modes=["application/json"],
+    capabilities=AgentCapabilities(streaming=True),
+    supported_interfaces=[
+        AgentInterface(protocol_binding="JSONRPC", url=f"http://localhost:{PORT}/", protocol_version="1.0")
+    ],
+    skills=[
+        AgentSkill(
+            id="review-answer",
+            name="Review an answer",
+            description="Confidence 0.7 or more: shown. Lower: waits for a supervisor to approve.",
+            tags=["care", "human-in-the-loop"],
+            examples=['{"questionId":"D3","text":"Vyom Unlimited 5G gives 75 GB a month.","confidence":0.9}'],
+        )
+    ],
+)
 
 
 # --- 2b. The executor: Care Operations' rule, behind the protocol ------------
@@ -39,5 +56,7 @@ class SupervisorExecutor(AgentExecutor):
 
 # --- 2a. Serve it ------------------------------------------------------------
 if __name__ == "__main__":
-    # TODO 2a: DefaultRequestHandler(executor, InMemoryTaskStore(), card), card routes + JSON-RPC routes at "/", uvicorn.run
-    raise SystemExit("TODO 2a: the Supervisor Agent isn't served yet (npm run step -- track/py-2a for the finished step)")
+    handler = DefaultRequestHandler(agent_executor=SupervisorExecutor(), task_store=InMemoryTaskStore(), agent_card=card)
+    routes = [*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")]
+    print(f"Supervisor Agent (Python) on http://localhost:{PORT}  card: /.well-known/agent-card.json")
+    uvicorn.run(Starlette(routes=routes), host="127.0.0.1", port=PORT, log_level="warning")
