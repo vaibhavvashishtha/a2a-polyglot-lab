@@ -9,8 +9,14 @@ const PORT = Number(process.env.SUPERVISOR_PORT ?? 4200);
 const THRESHOLD = 0.7; // from Session 7's threshold sweep
 
 // --- 2a. The Agent Card ------------------------------------------------------
-// TODO 2a: supervisorCard = card({ name, description, version, port, input, skills: [skill(...)] })
-export const supervisorCard = null;
+export const supervisorCard = card({
+  name: 'Supervisor Agent',
+  description: 'Vyom Care Operations. Shows confident answers; holds the rest for a supervisor.',
+  version: '1.0.0',
+  port: PORT,
+  skills: [skill('review-answer', 'Review an answer', 'Confidence 0.7 or more: shown. Lower: waits for a supervisor to approve.',
+    ['care', 'human-in-the-loop'], '{"questionId":"D3","text":"Vyom Unlimited 5G gives 75 GB a month.","confidence":0.9}')],
+});
 
 // --- 2b. The executor: Care Operations' rule, behind the protocol ------------
 const executor = {
@@ -25,5 +31,4 @@ const executor = {
 };
 
 // --- Serve it ----------------------------------------------------------------
-// TODO 2a: serve(supervisorCard, executor, PORT, 'Supervisor Agent')
-console.log('TODO 2a: the Supervisor Agent is not served yet (npm run step -- track/ts-2a for the finished step)', !!executor, THRESHOLD);
+serve(supervisorCard, executor, PORT, 'Supervisor Agent');
