@@ -25,8 +25,17 @@ public class PlansExecutor {
         return new AgentExecutor() {
             @Override
             public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
-                // TODO 1b: submit, read the question, startWork, PlanAnswers.answer(question), artifact "answer", complete or reject
-                throw new UnsupportedOperationError();
+                emitter.submit();
+                String question = question(context.getMessage().parts());
+                emitter.startWork(say(emitter, "Looking up the plan record"));
+
+                Map<String, Object> result = PlanAnswers.answer(question);
+                emitter.addArtifact(List.of(new DataPart(result)), null, "answer", null);
+                if ("ANSWER".equals(result.get("outcome"))) {
+                    emitter.complete(say(emitter, (String) result.get("text")));
+                    return;
+                }
+                emitter.reject(say(emitter, (String) result.get("reason")));
             }
 
             @Override
