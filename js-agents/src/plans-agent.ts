@@ -24,8 +24,13 @@ export const planCard = card({
 // --- 1b. The executor: where the agent does its work -------------------------
 const executor = {
   async execute(ctx: RequestContext, bus: ExecutionEventBus) {
-    // TODO 1b: new Updater(ctx, bus), read the question, startWork, answer(question), addArtifact, complete or reject
-    throw new Error('TODO 1b: the executor is not written yet');
+    const task = new Updater(ctx, bus);
+    const question = dataOf(ctx).question ?? textOf(ctx);
+    task.startWork('Looking up the plan record');
+    const result = answer(question);
+    task.addArtifact('answer', result);
+    if (result.outcome === 'ANSWER') task.complete(result.text);
+    else task.reject(result.reason);
   },
   async cancelTask() {
     throw new Error('Answers take under a second; nothing to cancel.');
