@@ -1,0 +1,8 @@
+{
+  "_about": "Care-floor questions from the Session 7 validation set (docs/s7/test-inputs.yaml in s7-grounded-feature-lab). Same ids.",
+  "D1": { "question": "How much data per day does the ₹299 prepaid plan give?" },
+  "D2": { "question": "How much data per day on Unlimited 5G Max?" },
+  "D3": { "question": "What's the monthly data on postpaid 599?" },
+  "D7": { "question": "How much data on the 599 plan?" },
+  "T1": { "question": "Is Vyom cheaper than Jio for 2 GB a day?" }
+}

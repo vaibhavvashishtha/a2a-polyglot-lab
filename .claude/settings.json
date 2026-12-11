@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./data/plans.json)",
+      "Edit(./data/questions.json)",
+      "Edit(./python-plans/plan_answers.py)"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+"""Plan Answer Agent (Vyom's Catalogue team, Python). An A2A server on port 4201.
+
+Live-coding checkpoints, in the order you type them (see the hand-coding sheet, Python tab):
+  1a  the Agent Card            (who I am, what I can do, where to reach me)          branch live/py-1a
+  1c  serve it                  (card route + JSON-RPC route, then uvicorn)            branch live/py-1c
+  1b  the executor              (question in -> task -> cited answer -> COMPLETED, or REJECTED)   branch live/py-1b
+"""
+import os
+
+import uvicorn
+from a2a.helpers import get_data_parts, get_message_text, new_data_part, new_task_from_user_message, new_text_message
+from a2a.server.agent_execution import AgentExecutor, RequestContext
+from a2a.server.events import EventQueue
+from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
+from a2a.server.tasks import InMemoryTaskStore, TaskUpdater
+from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill
+from starlette.applications import Starlette
+
+import plan_answers
+
+PORT = int(os.environ.get("PLANS_PORT", "4201"))
+
+# --- 1a. The Agent Card ------------------------------------------------------
+# TODO 1a: card = AgentCard(...)
+#   name "Plan Answer Agent", version "1.0.0", input modes application/json and text/plain, output application/json,
+#   streaming on, one AgentInterface: protocol_binding "JSONRPC", url f"http://localhost:{PORT}/", protocol_version "1.0",
+#   one AgentSkill: id "answer-plan-question", with an example request.
+card = None
+
+
+# --- 1b. The executor: where the agent does its work -------------------------
+class PlanExecutor(AgentExecutor):
+    async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
+        # TODO 1b: get or create the task, then a TaskUpdater for it
+        #   read the question: the data part's "question", or the message text
+        #   start_work -> plan_answers.answer(question) -> add_artifact(answer) -> complete(text) on ANSWER, else reject(reason)
+        raise NotImplementedError("TODO 1b: the card works, the work does not yet (npm run step -- py-1b)")
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
+        raise NotImplementedError("Answers take under a second; nothing to cancel.")
+
+
+# --- 1c. Serve it ------------------------------------------------------------
+if __name__ == "__main__":
+    # TODO 1c: DefaultRequestHandler(executor, InMemoryTaskStore(), card)
+    #   routes = card routes + JSON-RPC routes at "/", then uvicorn.run(Starlette(routes=routes), host="127.0.0.1", port=PORT)
+    raise SystemExit("TODO 1c: the Plan Answer Agent isn't served yet (npm run step -- py-1c for the finished step)")
