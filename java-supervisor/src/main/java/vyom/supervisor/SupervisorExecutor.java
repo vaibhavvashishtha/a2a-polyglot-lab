@@ -27,11 +27,24 @@ public class SupervisorExecutor {
         return new AgentExecutor() {
             @Override
             public void execute(RequestContext context, AgentEmitter emitter) throws A2AError {
-                // TODO 2b-1: a new task? submit(). Read the data part with firstData(...)
+                boolean resumed = context.getTask() != null;      // a supervisor's reply on a paused task?
+                if (!resumed) {
+                    emitter.submit();
+                }
+                Map<?, ?> data = firstData(context.getMessage().parts());
+
                 // TODO 2c: resumed (a supervisor's reply)? approve -> addArtifact(decision APPROVED) + complete(), else reject()
-                // TODO 2b-2: confidence < THRESHOLD -> requiresInput(message saying a supervisor must approve), return
-                //            otherwise startWork(), addArtifact(decision SHOWN), complete()
-                throw new UnsupportedOperationError();
+                double confidence = ((Number) data.get("confidence")).doubleValue();
+                if (confidence < THRESHOLD) {   // not a failure: pause the same task until a person decides
+                    emitter.requiresInput(emitter.newAgentMessage(List.of(
+                            new TextPart(String.format("Confidence %.2f is below %.2f. A supervisor must approve it: send {\"approve\": true, \"by\": name} on this task.", confidence, THRESHOLD)),
+                            new DataPart(Map.of("questionId", String.valueOf(data.get("questionId")), "threshold", THRESHOLD))), null));
+                    return;
+                }
+
+                emitter.startWork(say(emitter, String.format("Confidence %.2f is at or above %.2f", confidence, THRESHOLD)));
+                emitter.addArtifact(List.of(new DataPart(Map.of("status", "SHOWN"))), null, "decision", null);
+                emitter.complete(say(emitter, "Shown on the panel."));
             }
 
             @Override
