@@ -58,6 +58,7 @@ class PlanExecutor(AgentExecutor):
 
 # --- 1c. Serve it ------------------------------------------------------------
 if __name__ == "__main__":
-    # TODO 1c: DefaultRequestHandler(executor, InMemoryTaskStore(), card)
-    #   routes = card routes + JSON-RPC routes at "/", then uvicorn.run(Starlette(routes=routes), host="127.0.0.1", port=PORT)
-    raise SystemExit("TODO 1c: the Plan Answer Agent isn't served yet (npm run step -- py-1c for the finished step)")
+    handler = DefaultRequestHandler(agent_executor=PlanExecutor(), task_store=InMemoryTaskStore(), agent_card=card)
+    routes = [*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")]
+    print(f"Plan Answer Agent (Python) on http://localhost:{PORT}  card: /.well-known/agent-card.json")
+    uvicorn.run(Starlette(routes=routes), host="127.0.0.1", port=PORT, log_level="warning")
