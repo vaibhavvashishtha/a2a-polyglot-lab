@@ -22,11 +22,26 @@ import plan_answers
 PORT = int(os.environ.get("PLANS_PORT", "4201"))
 
 # --- 1a. The Agent Card ------------------------------------------------------
-# TODO 1a: card = AgentCard(...)
-#   name "Plan Answer Agent", version "1.0.0", input modes application/json and text/plain, output application/json,
-#   streaming on, one AgentInterface: protocol_binding "JSONRPC", url f"http://localhost:{PORT}/", protocol_version "1.0",
-#   one AgentSkill: id "answer-plan-question", with an example request.
-card = None
+card = AgentCard(
+    name="Plan Answer Agent",
+    description="Vyom Catalogue team. Answers plan questions from the catalogue and cites the record.",
+    version="1.0.0",
+    default_input_modes=["application/json", "text/plain"],
+    default_output_modes=["application/json"],
+    capabilities=AgentCapabilities(streaming=True),
+    supported_interfaces=[
+        AgentInterface(protocol_binding="JSONRPC", url=f"http://localhost:{PORT}/", protocol_version="1.0")
+    ],
+    skills=[
+        AgentSkill(
+            id="answer-plan-question",
+            name="Answer a plan question",
+            description="A cited answer with a confidence, or REJECTED when no record backs it or it is out of scope.",
+            tags=["plans", "grounded"],
+            examples=['{"question":"What\'s the monthly data on postpaid 599?"}'],
+        )
+    ],
+)
 
 
 # --- 1b. The executor: where the agent does its work -------------------------
