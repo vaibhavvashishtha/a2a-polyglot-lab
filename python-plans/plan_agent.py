@@ -47,10 +47,22 @@ card = AgentCard(
 # --- 1b. The executor: where the agent does its work -------------------------
 class PlanExecutor(AgentExecutor):
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
-        # TODO 1b: get or create the task, then a TaskUpdater for it
-        #   read the question: the data part's "question", or the message text
-        #   start_work -> plan_answers.answer(question) -> add_artifact(answer) -> complete(text) on ANSWER, else reject(reason)
-        raise NotImplementedError("TODO 1b: the card works, the work does not yet (npm run step -- py-1b)")
+        task = context.current_task or new_task_from_user_message(context.message)
+        if not context.current_task:
+            await event_queue.enqueue_event(task)
+        updater = TaskUpdater(event_queue, task.id, task.context_id)
+
+        data = (get_data_parts(context.message.parts) or [{}])[0]
+        question = data.get("question") or get_message_text(context.message)
+        await updater.start_work(new_text_message("Looking up the plan record"))
+
+        result = plan_answers.answer(question)
+        await updater.add_artifact([new_data_part(result)], name="answer")
+
+        if result["outcome"] == "ANSWER":
+            await updater.complete(new_text_message(result["text"]))
+        else:
+            await updater.reject(new_text_message(result["reason"]))
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
         raise NotImplementedError("Answers take under a second; nothing to cancel.")
