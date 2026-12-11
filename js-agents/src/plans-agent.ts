@@ -10,8 +10,16 @@ import { answer } from './plan-answers.js';
 const PORT = Number(process.env.PLANS_PORT ?? 4201);
 
 // --- 1a. The Agent Card ------------------------------------------------------
-// TODO 1a: planCard = card({ name, description, version, port, input, skills: [skill(...)] })
-export const planCard = null;
+export const planCard = card({
+  name: 'Plan Answer Agent',
+  description: 'Vyom Catalogue team. Answers plan questions from the catalogue and cites the record.',
+  version: '1.0.0',
+  port: PORT,
+  input: ['application/json', 'text/plain'],
+  skills: [skill('answer-plan-question', 'Answer a plan question',
+    'A cited answer with a confidence, or REJECTED when no record backs it or it is out of scope.',
+    ['plans', 'grounded'], '{"question":"What\'s the monthly data on postpaid 599?"}')],
+});
 
 // --- 1b. The executor: where the agent does its work -------------------------
 const executor = {
