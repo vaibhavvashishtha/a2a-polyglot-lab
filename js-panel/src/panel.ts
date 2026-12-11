@@ -29,7 +29,14 @@ if (a.state !== 'COMPLETED') {
 const answer = a.artifacts.answer;
 const cites = answer.citations.map((c: any) => `${c.recordId} v${c.version}`).join(', ');
 
-// TODO 3c: send() { questionId, text, confidence } from the answer artifact to the Supervisor.
-//          INPUT_REQUIRED -> save { id, text, cites, taskId, contextId } in .state/paused.json, tell the user to run npm run approve -- Kiran
-//          COMPLETED      -> SHOWN · <text> [<cites>]
-console.log('TODO: the panel stops here for now (npm run step -- ts-3c for the finished panel)');
+// 3c. Then the supervisor. INPUT_REQUIRED is a pause, not a failure: keep the ids so we can resume.
+const s = await send(supervisor.client, 'Supervisor', userMessage({ questionId: id, text: answer.text, confidence: answer.confidence }));
+if (s.state === 'INPUT_REQUIRED') {
+  mkdirSync('.state', { recursive: true });
+  writeFileSync('.state/paused.json', JSON.stringify({ id, text: answer.text, cites, taskId: s.taskId, contextId: s.contextId }));
+  console.log(`Paused. Supervisor task ${s.taskId.slice(0, 8)} is waiting. Run: npm run approve -- Kiran`);
+} else if (s.state === 'COMPLETED') {
+  console.log(`Panel ${id}: SHOWN · ${answer.text} [${cites}]`);
+} else {
+  console.log(`Panel ${id}: NOTHING SHOWN (supervisor ${s.state})`);
+}
