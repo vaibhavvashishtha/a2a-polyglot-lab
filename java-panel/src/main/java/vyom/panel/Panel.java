@@ -39,7 +39,17 @@ public class Panel {
             System.exit(1);
         }
         System.out.println("found " + plans.name() + " at " + PLANS_URL + "\nfound " + supervisor.name() + " at " + SUPERVISOR_URL);
-        // TODO 3b: send {questionId, question} to Plans. Anything but COMPLETED: NOTHING SHOWN. Else build the cites string.
+        A2aKit.Outcome a = send(plans, "Plans     ", userMessage(Map.of("questionId", id, "question", question)));
+        if (!a.state.equals("COMPLETED")) {
+            System.out.println("Stopped at Plans (" + a.state + "). The supervisor was never asked.\nPanel " + id + ": NOTHING SHOWN");
+            System.exit(0);
+        }
+        Map<String, Object> answer = a.artifacts.get("answer");
+        List<String> cited = new ArrayList<>();
+        for (Map<String, Object> c : (List<Map<String, Object>>) answer.get("citations")) {
+            cited.add(c.get("recordId") + " v" + num(c.get("version")));
+        }
+        String cites = String.join(", ", cited);
         // TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
         System.out.println("TODO: the panel stops here for now (npm run step -- track/java-3c for the finished panel)");
         System.exit(0);
