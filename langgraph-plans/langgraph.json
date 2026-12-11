@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "plans": "./plans_graph.py:graph"
+  },
+  "env": {}
+}
