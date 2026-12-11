@@ -24,6 +24,11 @@ const executor = {
     const resumed = ctx.task !== undefined; // a supervisor's reply on a paused task?
     const task = new Updater(ctx, bus);
     const d = dataOf(ctx);
+    if (resumed) {
+      if (d.approve !== true) return task.reject(`Supervisor ${d.by} rejected the answer. Nothing is shown.`);
+      task.addArtifact('decision', { status: 'APPROVED', approvedBy: String(d.by) });
+      return task.complete(`Approved by ${d.by}. Shown on the panel.`);
+    }
     const confidence = Number(d.confidence);
     if (confidence < THRESHOLD) { // not a failure: pause the same task until a person decides
       const ask = `Confidence ${confidence.toFixed(2)} is below ${THRESHOLD.toFixed(2)}. A supervisor must approve it: send {"approve": true, "by": name} on this task.`;
