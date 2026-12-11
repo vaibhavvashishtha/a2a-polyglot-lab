@@ -18,11 +18,21 @@ public class PlansCard {
     @Produces
     @PublicAgentCard
     public AgentCard card() {
-        // TODO 1a: AgentCard.builder()
-        //   .name("Plan Answer Agent").version("1.0.0")
-        //   .supportedInterfaces(List.of(new AgentInterface("JSONRPC", "http://localhost:4201")))
-        //   .capabilities(streaming on), input application/json and text/plain, output application/json
-        //   .skills(one AgentSkill: id "answer-plan-question", with an example) .build()
-        throw new UnsupportedOperationException("TODO 1a: the Plan Answer Agent's card (npm run step -- track/java-1a)");
+        return AgentCard.builder()
+                .name("Plan Answer Agent")
+                .description("Vyom Catalogue team. Answers plan questions from the catalogue and cites the record.")
+                .version("1.0.0")
+                .supportedInterfaces(List.of(new AgentInterface("JSONRPC", "http://localhost:4201")))
+                .capabilities(AgentCapabilities.builder().streaming(true).build())
+                .defaultInputModes(List.of("application/json", "text/plain"))
+                .defaultOutputModes(List.of("application/json"))
+                .skills(List.of(AgentSkill.builder()
+                        .id("answer-plan-question")
+                        .name("Answer a plan question")
+                        .description("A cited answer with a confidence, or REJECTED when no record backs it or it is out of scope.")
+                        .tags(List.of("plans", "grounded"))
+                        .examples(List.of("{\"question\":\"What's the monthly data on postpaid 599?\"}"))
+                        .build()))
+                .build();
     }
 }
