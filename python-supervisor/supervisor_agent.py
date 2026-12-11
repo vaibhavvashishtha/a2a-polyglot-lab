@@ -46,9 +46,20 @@ card = AgentCard(
 # --- 2b. The executor: Care Operations' rule, behind the protocol ------------
 class SupervisorExecutor(AgentExecutor):
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
-        # TODO 2b: confidence >= THRESHOLD -> SHOWN and COMPLETED; below -> INPUT_REQUIRED (pause the same task)
-        # TODO 2c: a reply on a paused task ({approve, by}) -> APPROVED and COMPLETED, or REJECTED
-        raise NotImplementedError("TODO 2b: the executor is not written yet")
+        resumed = context.current_task is not None  # a supervisor's reply on a paused task?
+        task = context.current_task or new_task_from_user_message(context.message)
+        if not resumed:
+            await event_queue.enqueue_event(task)
+        updater = TaskUpdater(event_queue, task.id, task.context_id)
+        data = (get_data_parts(context.message.parts) or [{}])[0]
+        confidence = float(data["confidence"])
+        if confidence < THRESHOLD:  # not a failure: pause the same task until a person decides
+            ask = f'Confidence {confidence:.2f} is below {THRESHOLD:.2f}. A supervisor must approve it: send {{"approve": true, "by": name}} on this task.'
+            await updater.requires_input(updater.new_agent_message([new_text_part(ask), new_data_part({"questionId": str(data.get("questionId")), "threshold": THRESHOLD})]))
+            return
+        await updater.start_work(new_text_message(f"Confidence {confidence:.2f} is at or above {THRESHOLD:.2f}"))
+        await updater.add_artifact([new_data_part({"status": "SHOWN"})], name="decision")
+        await updater.complete(new_text_message("Shown on the panel."))
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
         raise NotImplementedError("Reviews take under a second; nothing to cancel.")
