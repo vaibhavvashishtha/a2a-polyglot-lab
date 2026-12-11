@@ -33,7 +33,18 @@ public class SupervisorExecutor {
                 }
                 Map<?, ?> data = firstData(context.getMessage().parts());
 
-                // TODO 2c: resumed (a supervisor's reply)? approve -> addArtifact(decision APPROVED) + complete(), else reject()
+                // 2c. The supervisor's decision arrives as the next message on the same task.
+                if (resumed) {
+                    String by = String.valueOf(data.get("by"));
+                    if (!Boolean.TRUE.equals(data.get("approve"))) {
+                        emitter.reject(say(emitter, "Supervisor " + by + " rejected the answer. Nothing is shown."));
+                        return;
+                    }
+                    emitter.addArtifact(List.of(new DataPart(Map.of("status", "APPROVED", "approvedBy", by))), null, "decision", null);
+                    emitter.complete(say(emitter, "Approved by " + by + ". Shown on the panel."));
+                    return;
+                }
+
                 double confidence = ((Number) data.get("confidence")).doubleValue();
                 if (confidence < THRESHOLD) {   // not a failure: pause the same task until a person decides
                     emitter.requiresInput(emitter.newAgentMessage(List.of(
