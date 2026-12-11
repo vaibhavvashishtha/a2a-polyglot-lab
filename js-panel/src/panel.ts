@@ -9,7 +9,17 @@ const question = JSON.parse(readFileSync('data/questions.json', 'utf8'))[id]?.qu
 if (!question) throw new Error(`Unknown question ${id}. Try D1, D2, D3, D7 or T1.`);
 console.log(`${id}: ${question}`);
 
-// TODO 3a: connect() to PLANS_URL and SUPERVISOR_URL first. If either fails: print UNAVAILABLE (nothing was sent), exit 1.
+// 3a. Discover both agents first, so an outage stops us before any work starts.
+let plans, supervisor;
+try {
+  plans = await connect(PLANS_URL);
+  supervisor = await connect(SUPERVISOR_URL);
+} catch (err) {
+  console.log(`✗ ${(err as Error).message}\nPanel ${id}: UNAVAILABLE (nothing was sent)`);
+  process.exit(1);
+}
+console.log(`found ${plans.name} at ${PLANS_URL}\nfound ${supervisor.name} at ${SUPERVISOR_URL}`);
+
 // TODO 3b: send() { questionId, question } to Plans. Anything but COMPLETED: stop, NOTHING SHOWN. The supervisor is never asked.
 // TODO 3c: send() { questionId, text, confidence } from the answer artifact to the Supervisor.
 //          INPUT_REQUIRED -> save { id, text, cites, taskId, contextId } in .state/paused.json, tell the user to run npm run approve -- Kiran
