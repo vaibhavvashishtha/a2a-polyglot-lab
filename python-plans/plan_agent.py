@@ -57,6 +57,15 @@ class PlanExecutor(AgentExecutor):
         await updater.start_work(new_text_message("Looking up the plan record"))
 
         result = plan_answers.answer(question)
+        if result["outcome"] == "ANSWER":  # step 5: the model writes the sentence, the code checks it
+            import plan_compose
+
+            try:
+                result, how = plan_compose.write(question, result, task.context_id)
+            except Exception as err:  # the model or the network broke: FAILED, not a crash
+                await updater.failed(new_text_message(f"Could not write the answer: {type(err).__name__}"))
+                return
+            await updater.start_work(new_text_message(f"Sentence written by {how}"))
         await updater.add_artifact([new_data_part(result)], name="answer")
 
         if result["outcome"] == "ANSWER":
