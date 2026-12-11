@@ -1,0 +1,5 @@
+# Step 6 (instructor demo, optional): the same plan-answer rule as a LangGraph graph.
+# `langgraph dev` (LangSmith Agent Server, local in-memory) serves it over A2A with no protocol code.
+langgraph-cli[inmem]==0.5.1
+langgraph-api==0.20.1
+langchain-core==1.9.4
