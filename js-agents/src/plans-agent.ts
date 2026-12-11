@@ -33,5 +33,4 @@ const executor = {
 };
 
 // --- 1c. Serve it ------------------------------------------------------------
-// TODO 1c: serve(planCard, executor, PORT, 'Plan Answer Agent')
-console.log('TODO 1c: the Plan Answer Agent is not served yet (npm run step -- track/ts-1c for the finished step)', !!executor);
+serve(planCard, executor, PORT, 'Plan Answer Agent');
