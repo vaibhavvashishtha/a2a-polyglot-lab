@@ -23,7 +23,13 @@ async def main(qid: str) -> int:
         raise SystemExit(f"Unknown question {qid}. Try D1, D2, D3, D7 or T1.")
     print(f"{qid}: {question}")
 
-    # TODO 3a: connect() to PLANS_URL and SUPERVISOR_URL first. If either fails: print UNAVAILABLE (nothing was sent), return 1.
+    try:
+        plans = await connect(PLANS_URL)
+        supervisor = await connect(SUPERVISOR_URL)
+    except ConnectionError as err:
+        print(f"✗ {err}\nPanel {qid}: UNAVAILABLE (nothing was sent)")
+        return 1
+    print(f"found {plans.name} at {PLANS_URL}\nfound {supervisor.name} at {SUPERVISOR_URL}")
     # TODO 3b: send {questionId, question} to Plans. Anything but COMPLETED: NOTHING SHOWN. Else build the cites string.
     # TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
     print("TODO: the panel stops here for now (npm run step -- track/py-3c for the finished panel)")
