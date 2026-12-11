@@ -19,6 +19,7 @@
     "cards": "tsx js-panel/src/cards.ts",
     "panel": "tsx js-panel/src/panel.ts",
     "approve": "tsx js-panel/src/approve.ts",
+    "dashboard": "node dashboard/server.mjs",
     "ask": "python-plans/.venv/bin/python python-plans/ask.py",
     "typecheck": "tsc --noEmit",
     "smoke": "bash scripts/smoke.sh",
