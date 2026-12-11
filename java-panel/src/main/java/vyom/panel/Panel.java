@@ -50,8 +50,17 @@ public class Panel {
             cited.add(c.get("recordId") + " v" + num(c.get("version")));
         }
         String cites = String.join(", ", cited);
-        // TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
-        System.out.println("TODO: the panel stops here for now (npm run step -- track/java-3c for the finished panel)");
+        A2aKit.Outcome s = send(supervisor, "Supervisor", userMessage(Map.of("questionId", id, "text", answer.get("text"), "confidence", answer.get("confidence"))));
+        if (s.state.equals("INPUT_REQUIRED")) {
+            Files.createDirectories(A2aKit.ROOT.resolve(".state"));
+            Map<String, Object> paused = Map.of("id", id, "text", answer.get("text"), "cites", cites, "taskId", s.taskId, "contextId", s.contextId);
+            Files.writeString(A2aKit.ROOT.resolve(".state/paused.json"), new Gson().toJson(paused));
+            System.out.println("Paused. Supervisor task " + s.taskId.substring(0, 8) + " is waiting. Run: npm run approve:java -- Kiran");
+        } else if (s.state.equals("COMPLETED")) {
+            System.out.println("Panel " + id + ": SHOWN · " + answer.get("text") + " [" + cites + "]");
+        } else {
+            System.out.println("Panel " + id + ": NOTHING SHOWN (supervisor " + s.state + ")");
+        }
         System.exit(0);
     }
 }
