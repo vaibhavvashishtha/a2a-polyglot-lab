@@ -12,3 +12,12 @@ TypeScript (`js-panel/`, @a2a-js/sdk 1.3.0). They share nothing but A2A messages
 - An agent's card is its contract: change a skill or an input mode and the card changes with it.
 - Before you finish: `npm run typecheck`, then `npm run check` (any checkpoint) or `npm run smoke` (from live/ts-3c on).
 - Never `git push`. The instructor pushes.
+
+## One-language tracks (branches track/*)
+- TypeScript track: build to the Spec tab of A2A-JS-with-Claude: A2A v1.0, JSONRPC, @a2a-js/sdk 1.3.0. Ports: Plans 4201, Supervisor 4200.
+- One task card at a time. Touch only the files the card names (max 3 files, 300 lines).
+- Never edit: js-agents/src/agent-kit.ts, js-agents/src/plan-answers.ts, js-panel/src/a2a.ts, js-panel/src/approve.ts, data/.
+- No new dependencies. No hand-written JSON-RPC. No model calls in the agents.
+- No record means REJECTED. A low confidence means INPUT_REQUIRED on the same task.
+- After every change: npm run typecheck. Then stop and show the diff.
+- Never git push. Never read .env.

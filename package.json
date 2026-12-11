@@ -10,6 +10,9 @@
   "scripts": {
     "doctor": "bash scripts/doctor.sh",
     "up": "node scripts/agents.mjs --ui",
+    "up:ts": "node scripts/agents.mjs --ui --track ts",
+    "up:py": "node scripts/agents.mjs --ui --track py",
+    "up:java": "node scripts/agents.mjs --ui --track java",
     "down": "bash scripts/down.sh",
     "step": "bash scripts/step.sh",
     "reset": "bash scripts/reset.sh",
@@ -17,15 +20,27 @@
     "verify": "bash scripts/verify.sh",
     "pin-sonnet": "bash scripts/pin-sonnet.sh",
     "setup:py": "bash scripts/setup-py.sh",
-    "setup:java": "cd java-supervisor && mvn -q -B package -DskipTests",
+    "setup:java": "cd java-supervisor && mvn -q -B package -DskipTests && cd ../java-plans && mvn -q -B package -DskipTests && cd ../java-panel && mvn -q -B compile dependency:resolve-plugins",
     "plans": "cd python-plans && .venv/bin/python plan_agent.py",
     "plans:card": "cd python-plans && .venv/bin/python -c \"from plan_agent import card as c; i = c and c.supported_interfaces[0]; print('TODO 1a: no card yet' if c is None else f'{c.name} {c.version} · skill {c.skills[0].id} · {i.protocol_binding} {i.protocol_version} at {i.url}')\"",
     "supervisor": "cd java-supervisor && mvn -q -B package -DskipTests && java -jar target/quarkus-app/quarkus-run.jar",
     "supervisor:dev": "cd java-supervisor && mvn -B quarkus:dev",
+    "plans:ts": "tsx js-agents/src/plans-agent.ts",
+    "supervisor:ts": "tsx js-agents/src/supervisor-agent.ts",
+    "supervisor:py": "cd python-supervisor && ../python-plans/.venv/bin/python supervisor_agent.py",
+    "plans:java": "cd java-plans && mvn -q -B package -DskipTests && java -jar target/quarkus-app/quarkus-run.jar",
+    "plans:java:dev": "cd java-plans && mvn -B quarkus:dev",
     "agents": "node scripts/agents.mjs",
+    "agents:ts": "node scripts/agents.mjs --track ts",
+    "agents:py": "node scripts/agents.mjs --track py",
+    "agents:java": "node scripts/agents.mjs --track java",
     "cards": "tsx js-panel/src/cards.ts",
     "panel": "tsx js-panel/src/panel.ts",
     "approve": "tsx js-panel/src/approve.ts",
+    "panel:py": "python-plans/.venv/bin/python python-panel/panel.py",
+    "approve:py": "python-plans/.venv/bin/python python-panel/approve.py",
+    "panel:java": "bash scripts/java-panel.sh Panel",
+    "approve:java": "bash scripts/java-panel.sh Approve",
     "dashboard": "node dashboard/server.mjs",
     "ask": "python-plans/.venv/bin/python python-plans/ask.py",
     "typecheck": "tsc --noEmit",
@@ -36,11 +51,13 @@
     "ui": "node dashboard/server.mjs"
   },
   "dependencies": {
-    "@a2a-js/sdk": "1.3.0"
+    "@a2a-js/sdk": "1.3.0",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@types/express": "^5.0.6"
   }
 }
