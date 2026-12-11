@@ -30,7 +30,15 @@ public class Panel {
         }
         System.out.println(id + ": " + question);
 
-        // TODO 3a: connect() to PLANS_URL and SUPERVISOR_URL first. If either fails: print UNAVAILABLE (nothing was sent), exit 1.
+        A2aKit.Agent plans = null, supervisor = null;
+        try {
+            plans = connect(PLANS_URL);
+            supervisor = connect(SUPERVISOR_URL);
+        } catch (IllegalStateException e) {
+            System.out.println("✗ " + e.getMessage() + "\nPanel " + id + ": UNAVAILABLE (nothing was sent)");
+            System.exit(1);
+        }
+        System.out.println("found " + plans.name() + " at " + PLANS_URL + "\nfound " + supervisor.name() + " at " + SUPERVISOR_URL);
         // TODO 3b: send {questionId, question} to Plans. Anything but COMPLETED: NOTHING SHOWN. Else build the cites string.
         // TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
         System.out.println("TODO: the panel stops here for now (npm run step -- track/java-3c for the finished panel)");
