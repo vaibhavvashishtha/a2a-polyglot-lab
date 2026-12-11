@@ -30,7 +30,12 @@ async def main(qid: str) -> int:
         print(f"✗ {err}\nPanel {qid}: UNAVAILABLE (nothing was sent)")
         return 1
     print(f"found {plans.name} at {PLANS_URL}\nfound {supervisor.name} at {SUPERVISOR_URL}")
-    # TODO 3b: send {questionId, question} to Plans. Anything but COMPLETED: NOTHING SHOWN. Else build the cites string.
+    a = await send(plans, "Plans     ", user_message({"questionId": qid, "question": question}))
+    if a.state != "COMPLETED":
+        print(f"Stopped at Plans ({a.state}). The supervisor was never asked.\nPanel {qid}: NOTHING SHOWN")
+        return 0
+    answer = a.artifacts["answer"]
+    cites = ", ".join(f"{c['recordId']} v{int(c['version'])}" for c in answer["citations"])
     # TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
     print("TODO: the panel stops here for now (npm run step -- track/py-3c for the finished panel)")
     return 0
