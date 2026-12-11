@@ -1,12 +1,16 @@
 // npm run agents: terminal 1. Starts the Python Plan Answer Agent (4201) and the Java Supervisor Agent (4200) together.
 // npm run up: the same, plus the control room UI (4300). Ctrl+C stops all of them.
 // Add --only plans or --only supervisor to start one. An agent whose code is still TODO prints why and stops; the rest keep running.
+// Add --track ts, --track py or --track java to run both agents in one language (default: Python Plans + Java Supervisor).
 import { spawn } from 'node:child_process';
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
+const track = process.argv.includes('--track') ? process.argv[process.argv.indexOf('--track') + 1] : '';
+const PLANS = { ts: 'plans:ts', py: 'plans', java: 'plans:java' }[track] ?? 'plans';
+const SUPERVISOR = { ts: 'supervisor:ts', py: 'supervisor:py', java: 'supervisor' }[track] ?? 'supervisor';
 const agents = [
-  { name: 'plans     ', color: 36, cmd: 'npm', args: ['run', '-s', 'plans'] },
-  { name: 'supervisor', color: 33, cmd: 'npm', args: ['run', '-s', 'supervisor'] },
+  { name: 'plans     ', color: 36, cmd: 'npm', args: ['run', '-s', PLANS] },
+  { name: 'supervisor', color: 33, cmd: 'npm', args: ['run', '-s', SUPERVISOR] },
   ...(process.argv.includes('--ui') ? [{ name: 'ui        ', color: 35, cmd: 'npm', args: ['run', '-s', 'ui'] }] : []),
 ].filter((a) => !only || only.split(',').includes(a.name.trim()));
 

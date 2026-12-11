@@ -1,0 +1,39 @@
+package vyom.panel;
+
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import com.google.gson.Gson;
+
+import static vyom.panel.A2aKit.PLANS_URL;
+import static vyom.panel.A2aKit.SUPERVISOR_URL;
+import static vyom.panel.A2aKit.connect;
+import static vyom.panel.A2aKit.num;
+import static vyom.panel.A2aKit.send;
+import static vyom.panel.A2aKit.userMessage;
+
+/** npm run panel:java -- D3
+ *  The agent-assist panel's backend, Java track. It knows nothing about the agents' languages:
+ *  it reads two Agent Cards and sends A2A messages. Same flow and same output as js-panel/src/panel.ts.
+ *  Pre-built for you: A2aKit.java (connect, send, userMessage) and Approve.java. */
+public class Panel {
+
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        String id = args.length > 0 ? args[0] : "D3";
+        Map<String, Map<String, String>> questions = new Gson().fromJson(Files.readString(A2aKit.ROOT.resolve("data/questions.json")), Map.class);
+        String question = questions.containsKey(id) ? questions.get(id).get("question") : null;
+        if (question == null) {
+            throw new IllegalArgumentException("Unknown question " + id + ". Try D1, D2, D3, D7 or T1.");
+        }
+        System.out.println(id + ": " + question);
+
+        // TODO 3a: connect() to PLANS_URL and SUPERVISOR_URL first. If either fails: print UNAVAILABLE (nothing was sent), exit 1.
+        // TODO 3b: send {questionId, question} to Plans. Anything but COMPLETED: NOTHING SHOWN. Else build the cites string.
+        // TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
+        System.out.println("TODO: the panel stops here for now (npm run step -- track/java-3c for the finished panel)");
+        System.exit(0);
+    }
+}

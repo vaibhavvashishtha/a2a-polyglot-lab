@@ -8,5 +8,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["js-panel/src"]
+  "include": ["js-panel/src", "js-agents/src"]
 }
