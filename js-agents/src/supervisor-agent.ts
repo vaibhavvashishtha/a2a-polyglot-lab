@@ -21,9 +21,17 @@ export const supervisorCard = card({
 // --- 2b. The executor: Care Operations' rule, behind the protocol ------------
 const executor = {
   async execute(ctx: RequestContext, bus: ExecutionEventBus) {
-    // TODO 2b: confidence >= THRESHOLD -> SHOWN and COMPLETED; below -> INPUT_REQUIRED (pause the same task)
-    // TODO 2c: a reply on a paused task ({approve, by}) -> APPROVED and COMPLETED, or REJECTED
-    throw new Error('TODO 2b: the executor is not written yet');
+    const resumed = ctx.task !== undefined; // a supervisor's reply on a paused task?
+    const task = new Updater(ctx, bus);
+    const d = dataOf(ctx);
+    const confidence = Number(d.confidence);
+    if (confidence < THRESHOLD) { // not a failure: pause the same task until a person decides
+      const ask = `Confidence ${confidence.toFixed(2)} is below ${THRESHOLD.toFixed(2)}. A supervisor must approve it: send {"approve": true, "by": name} on this task.`;
+      return task.requiresInput(text(ask), data({ questionId: String(d.questionId), threshold: THRESHOLD }));
+    }
+    task.startWork(`Confidence ${confidence.toFixed(2)} is at or above ${THRESHOLD.toFixed(2)}`);
+    task.addArtifact('decision', { status: 'SHOWN' });
+    task.complete('Shown on the panel.');
   },
   async cancelTask() {
     throw new Error('Reviews take under a second; nothing to cancel.');
