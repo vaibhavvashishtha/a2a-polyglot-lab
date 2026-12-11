@@ -1,0 +1,4 @@
+# Step 5 only: LangChain as the agent's "brain", via OpenRouter. LangSmith tracing is optional.
+langchain==1.6.0
+langchain-openai==1.8.8
+langsmith==0.16.12

@@ -1,0 +1,37 @@
+{
+  "name": "a2a-polyglot-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A2A across three stacks for Vyom Telecom's care floor: a Python Plan Answer Agent, a Java Supervisor Agent and a TypeScript panel that talk only through the Agent2Agent protocol",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "doctor": "bash scripts/doctor.sh",
+    "pin-sonnet": "bash scripts/pin-sonnet.sh",
+    "setup:py": "bash scripts/setup-py.sh",
+    "setup:java": "cd java-supervisor && mvn -q -B package -DskipTests",
+    "plans": "cd python-plans && .venv/bin/python plan_agent.py",
+    "supervisor": "cd java-supervisor && mvn -q -B package -DskipTests && java -jar target/quarkus-app/quarkus-run.jar",
+    "supervisor:dev": "cd java-supervisor && mvn -B quarkus:dev",
+    "agents": "node scripts/agents.mjs",
+    "cards": "tsx js-panel/src/cards.ts",
+    "panel": "tsx js-panel/src/panel.ts",
+    "approve": "tsx js-panel/src/approve.ts",
+    "ask": "python-plans/.venv/bin/python python-plans/ask.py",
+    "typecheck": "tsc --noEmit",
+    "smoke": "bash scripts/smoke.sh",
+    "lg:setup": "cd langgraph-plans && ([ -d .venv ] || python3 -m venv .venv) && .venv/bin/pip install -q --disable-pip-version-check -r requirements.txt",
+    "lg:dev": "cd langgraph-plans && LANGGRAPH_CLI_NO_ANALYTICS=1 .venv/bin/langgraph dev --port 4202 --no-browser",
+    "lg:card": "node scripts/langgraph-card.mjs"
+  },
+  "dependencies": {
+    "@a2a-js/sdk": "1.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}
