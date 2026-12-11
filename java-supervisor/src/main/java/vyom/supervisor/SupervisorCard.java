@@ -18,11 +18,21 @@ public class SupervisorCard {
     @Produces
     @PublicAgentCard
     public AgentCard card() {
-        // TODO 2a: AgentCard.builder()
-        //   .name("Supervisor Agent").version("1.0.0")
-        //   .supportedInterfaces(List.of(new AgentInterface("JSONRPC", "http://localhost:4200")))
-        //   .capabilities(streaming on), input/output modes application/json
-        //   .skills(one AgentSkill: id "review-answer", with an example) .build()
-        throw new UnsupportedOperationException("TODO 2a: the Supervisor Agent's card");
+        return AgentCard.builder()
+                .name("Supervisor Agent")
+                .description("Vyom Care Operations. Shows confident answers; holds the rest for a supervisor.")
+                .version("1.0.0")
+                .supportedInterfaces(List.of(new AgentInterface("JSONRPC", "http://localhost:4200")))
+                .capabilities(AgentCapabilities.builder().streaming(true).build())
+                .defaultInputModes(List.of("application/json"))
+                .defaultOutputModes(List.of("application/json"))
+                .skills(List.of(AgentSkill.builder()
+                        .id("review-answer")
+                        .name("Review an answer")
+                        .description("Confidence 0.7 or more: shown. Lower: waits for a supervisor to approve.")
+                        .tags(List.of("care", "human-in-the-loop"))
+                        .examples(List.of("{\"questionId\":\"D3\",\"text\":\"Vyom Unlimited 5G gives 75 GB a month.\",\"confidence\":0.9}"))
+                        .build()))
+                .build();
     }
 }
