@@ -20,7 +20,15 @@ try {
 }
 console.log(`found ${plans.name} at ${PLANS_URL}\nfound ${supervisor.name} at ${SUPERVISOR_URL}`);
 
-// TODO 3b: send() { questionId, question } to Plans. Anything but COMPLETED: stop, NOTHING SHOWN. The supervisor is never asked.
+// 3b. Ask for a grounded answer. Anything but COMPLETED: show nothing. Never guess.
+const a = await send(plans.client, 'Plans     ', userMessage({ questionId: id, question }));
+if (a.state !== 'COMPLETED') {
+  console.log(`Stopped at Plans (${a.state}). The supervisor was never asked.\nPanel ${id}: NOTHING SHOWN`);
+  process.exit(0);
+}
+const answer = a.artifacts.answer;
+const cites = answer.citations.map((c: any) => `${c.recordId} v${c.version}`).join(', ');
+
 // TODO 3c: send() { questionId, text, confidence } from the answer artifact to the Supervisor.
 //          INPUT_REQUIRED -> save { id, text, cites, taskId, contextId } in .state/paused.json, tell the user to run npm run approve -- Kiran
 //          COMPLETED      -> SHOWN · <text> [<cites>]
