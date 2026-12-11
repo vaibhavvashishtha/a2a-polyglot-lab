@@ -52,6 +52,14 @@ class SupervisorExecutor(AgentExecutor):
             await event_queue.enqueue_event(task)
         updater = TaskUpdater(event_queue, task.id, task.context_id)
         data = (get_data_parts(context.message.parts) or [{}])[0]
+        if resumed:
+            by = str(data.get("by"))
+            if data.get("approve") is not True:
+                await updater.reject(new_text_message(f"Supervisor {by} rejected the answer. Nothing is shown."))
+                return
+            await updater.add_artifact([new_data_part({"status": "APPROVED", "approvedBy": by})], name="decision")
+            await updater.complete(new_text_message(f"Approved by {by}. Shown on the panel."))
+            return
         confidence = float(data["confidence"])
         if confidence < THRESHOLD:  # not a failure: pause the same task until a person decides
             ask = f'Confidence {confidence:.2f} is below {THRESHOLD:.2f}. A supervisor must approve it: send {{"approve": true, "by": name}} on this task.'
