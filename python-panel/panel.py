@@ -36,8 +36,16 @@ async def main(qid: str) -> int:
         return 0
     answer = a.artifacts["answer"]
     cites = ", ".join(f"{c['recordId']} v{int(c['version'])}" for c in answer["citations"])
-    # TODO 3c: send {questionId, text, confidence} to the Supervisor. INPUT_REQUIRED: save .state/paused.json. COMPLETED: SHOWN.
-    print("TODO: the panel stops here for now (npm run step -- track/py-3c for the finished panel)")
+    s = await send(supervisor, "Supervisor", user_message({"questionId": qid, "text": answer["text"], "confidence": answer["confidence"]}))
+    if s.state == "INPUT_REQUIRED":
+        (ROOT / ".state").mkdir(exist_ok=True)
+        paused = {"id": qid, "text": answer["text"], "cites": cites, "taskId": s.task_id, "contextId": s.context_id}
+        (ROOT / ".state" / "paused.json").write_text(json.dumps(paused))
+        print(f"Paused. Supervisor task {s.task_id[:8]} is waiting. Run: npm run approve:py -- Kiran")
+    elif s.state == "COMPLETED":
+        print(f"Panel {qid}: SHOWN · {answer['text']} [{cites}]")
+    else:
+        print(f"Panel {qid}: NOTHING SHOWN (supervisor {s.state})")
     return 0
 
 
