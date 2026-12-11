@@ -22,56 +22,20 @@ import plan_answers
 PORT = int(os.environ.get("PLANS_PORT", "4201"))
 
 # --- 1a. The Agent Card ------------------------------------------------------
-card = AgentCard(
-    name="Plan Answer Agent",
-    description="Vyom Catalogue team. Answers plan questions from the catalogue and cites the record.",
-    version="1.0.0",
-    default_input_modes=["application/json", "text/plain"],
-    default_output_modes=["application/json"],
-    capabilities=AgentCapabilities(streaming=True),
-    supported_interfaces=[
-        AgentInterface(protocol_binding="JSONRPC", url=f"http://localhost:{PORT}/", protocol_version="1.0")
-    ],
-    skills=[
-        AgentSkill(
-            id="answer-plan-question",
-            name="Answer a plan question",
-            description="A cited answer with a confidence, or REJECTED when no record backs it or it is out of scope.",
-            tags=["plans", "grounded"],
-            examples=['{"question":"What\'s the monthly data on postpaid 599?"}'],
-        )
-    ],
-)
+# TODO 1a: card = AgentCard(...)
+#   name "Plan Answer Agent", version "1.0.0", input modes application/json and text/plain, output application/json,
+#   streaming on, one AgentInterface: protocol_binding "JSONRPC", url f"http://localhost:{PORT}/", protocol_version "1.0",
+#   one AgentSkill: id "answer-plan-question", with an example request.
+card = None
 
 
 # --- 1b. The executor: where the agent does its work -------------------------
 class PlanExecutor(AgentExecutor):
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
-        task = context.current_task or new_task_from_user_message(context.message)
-        if not context.current_task:
-            await event_queue.enqueue_event(task)
-        updater = TaskUpdater(event_queue, task.id, task.context_id)
-
-        data = (get_data_parts(context.message.parts) or [{}])[0]
-        question = data.get("question") or get_message_text(context.message)
-        await updater.start_work(new_text_message("Looking up the plan record"))
-
-        result = plan_answers.answer(question)
-        if result["outcome"] == "ANSWER":  # step 5: the model writes the sentence, the code checks it
-            import plan_compose
-
-            try:
-                result, how = plan_compose.write(question, result, task.context_id)
-            except Exception as err:  # the model or the network broke: FAILED, not a crash
-                await updater.failed(new_text_message(f"Could not write the answer: {type(err).__name__}"))
-                return
-            await updater.start_work(new_text_message(f"Sentence written by {how}"))
-        await updater.add_artifact([new_data_part(result)], name="answer")
-
-        if result["outcome"] == "ANSWER":
-            await updater.complete(new_text_message(result["text"]))
-        else:
-            await updater.reject(new_text_message(result["reason"]))
+        # TODO 1b: get or create the task, then a TaskUpdater for it
+        #   read the question: the data part's "question", or the message text
+        #   start_work -> plan_answers.answer(question) -> add_artifact(answer) -> complete(text) on ANSWER, else reject(reason)
+        raise NotImplementedError("TODO 1b: the card works, the work does not yet (npm run step -- py-1b)")
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
         raise NotImplementedError("Answers take under a second; nothing to cancel.")
@@ -79,7 +43,6 @@ class PlanExecutor(AgentExecutor):
 
 # --- 1c. Serve it ------------------------------------------------------------
 if __name__ == "__main__":
-    handler = DefaultRequestHandler(agent_executor=PlanExecutor(), task_store=InMemoryTaskStore(), agent_card=card)
-    routes = [*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")]
-    print(f"Plan Answer Agent (Python) on http://localhost:{PORT}  card: /.well-known/agent-card.json")
-    uvicorn.run(Starlette(routes=routes), host="127.0.0.1", port=PORT, log_level="warning")
+    # TODO 1c: DefaultRequestHandler(executor, InMemoryTaskStore(), card)
+    #   routes = card routes + JSON-RPC routes at "/", then uvicorn.run(Starlette(routes=routes), host="127.0.0.1", port=PORT)
+    raise SystemExit("TODO 1c: the Plan Answer Agent isn't served yet (npm run step -- py-1c for the finished step)")
